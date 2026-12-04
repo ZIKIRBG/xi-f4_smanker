@@ -1,15 +1,550 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>XI-F4 SMAN 1 Kerjo</title>
-  <style>
-    html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: #060B1A; }
-    iframe { width: 100%; height: 100%; border: 0; display: block; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<title>XI-F4 SMAN 1 Kerjo</title>
+
+<script>
+  // GANTI LINK INI KALAU DEPLOY ID BARU KAMU BEDA
+  var API_URL = 'https://script.google.com/macros/s/AKfycbwk1OYBzVWV6V_xUYxAxF3MjckBPrFlX6VuVClDMH_wVW38G6Hwvw1EIC1f5oVhVH3-Ng/exec';
+</script>
+
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<style>
+:root{--ink:#10224A;--sun:#FFB627;--rose:#E8436B;--violet:#7B4BD6;--bg:#F6F7FB;--surf:#fff;--tx:#10224A;--hero:#10224A}
+[data-theme=dark]{--bg:#0A1022;--surf:#121A36;--tx:#E8EEFF;--hero:#060B1A}
+html{scroll-behavior:smooth;-webkit-tap-highlight-color:transparent}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--tx);opacity:0;transition:background-color .35s,color .35s;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+button,a{touch-action:manipulation}
+
+/* FLOATING LIQUID GLASS HOTBAR */
+.nav{
+  background:linear-gradient(135deg,rgba(255,255,255,.18) 0%,rgba(255,255,255,.05) 50%,rgba(255,255,255,.14) 100%);
+  backdrop-filter:blur(22px) saturate(185%) brightness(1.06);
+  -webkit-backdrop-filter:blur(22px) saturate(185%) brightness(1.06);
+  border:1px solid rgba(255,255,255,.28);
+  box-shadow:inset 0 1px 0 0 rgba(255,255,255,.52),inset 0 -1px 0 0 rgba(255,255,255,.12),0 14px 34px -10px rgba(6,11,26,.45);
+  color:#fff;
+  transition:background .35s ease,color .35s ease,border-color .35s ease,box-shadow .35s ease;
+}
+html:not([data-theme=dark]) .nav.scrolled{
+  background:linear-gradient(135deg,rgba(255,255,255,.82) 0%,rgba(246,247,251,.62) 50%,rgba(255,255,255,.76) 100%);
+  border-color:rgba(16,34,74,.14);
+  box-shadow:inset 0 1px 0 0 rgba(255,255,255,.95),inset 0 -1px 0 0 rgba(16,34,74,.06),0 12px 30px -8px rgba(16,34,74,.16);
+  color:#10224A;
+}
+[data-theme=dark] .nav{
+  background:linear-gradient(135deg,rgba(24,35,72,.64) 0%,rgba(10,16,34,.48) 50%,rgba(30,44,88,.58) 100%);
+  border-color:rgba(232,238,255,.18);
+  box-shadow:inset 0 1px 0 0 rgba(255,255,255,.26),inset 0 -1px 0 0 rgba(255,255,255,.05),0 14px 34px -10px rgba(0,0,0,.62);
+  color:#E8EEFF;
+}
+.glass-chip{
+  background:rgba(255,255,255,.14);
+  border:1px solid rgba(255,255,255,.22);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35);
+  transition:background .25s ease,border-color .25s ease,transform .2s ease;
+}
+.glass-chip:active{transform:scale(.94)}
+html:not([data-theme=dark]) .nav.scrolled .glass-chip{
+  background:rgba(16,34,74,.07);
+  border-color:rgba(16,34,74,.12);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.8);
+}
+.nav-link{
+  padding:5px 10px;border-radius:9999px;font-weight:500;opacity:.82;
+  transition:background .25s ease,opacity .25s ease,box-shadow .25s ease,transform .2s ease;
+}
+@media(min-width:640px){.nav-link{padding:6px 14px}}
+.nav-link:hover{opacity:1;background:rgba(255,255,255,.12)}
+.nav-link.active{
+  opacity:1;font-weight:700;background:rgba(255,255,255,.2);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 2px 8px rgba(0,0,0,.08);
+}
+html:not([data-theme=dark]) .nav.scrolled .nav-link:hover{background:rgba(16,34,74,.06)}
+html:not([data-theme=dark]) .nav.scrolled .nav-link.active{
+  background:rgba(16,34,74,.1);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 2px 8px rgba(16,34,74,.06);
+}
+
+.bd{border:1px solid color-mix(in srgb,var(--tx) 12%,transparent)}
+section,.card,.acc{transition:background-color .35s,border-color .35s}
+input,textarea{background:var(--bg);color:var(--tx);border:1px solid color-mix(in srgb,var(--tx) 25%,transparent);font-size:16px}
+#veil{position:fixed;inset:0;z-index:80;pointer-events:none;opacity:0;background:var(--bg)}
+
+.rev{
+  opacity:0;filter:blur(6px);transform:translate3d(0,18px,0) scale(.985);
+  transition:opacity .48s cubic-bezier(.22,1,.36,1),transform .48s cubic-bezier(.22,1,.36,1),filter .48s cubic-bezier(.22,1,.36,1);
+  will-change:opacity,transform,filter;
+}
+.rev.in{opacity:1;filter:blur(0px);transform:translate3d(0,0,0) scale(1)}
+
+#themeBtn{width:34px;height:34px;border-radius:9999px;display:inline-flex;align-items:center;justify-content:center;font-size:15px}
+.disp{font-family:'Bricolage Grotesque',sans-serif;letter-spacing:-.02em}
+#t2{letter-spacing:.01em}
+.mask{display:inline-block;overflow:hidden;vertical-align:bottom;padding-bottom:.1em}
+.caret{display:inline-block;width:2px;height:1em;background:var(--sun);margin-left:3px;vertical-align:-.12em;animation:bl 1s steps(1) infinite}
+@keyframes bl{50%{opacity:0}}
+.ring{background:conic-gradient(from 200deg,var(--sun),var(--rose),var(--violet),var(--sun));padding:3px;border-radius:9999px;transition:transform .2s ease-out}
+.ring:active{transform:scale(.95)}
+@media(hover:hover){.ring:hover{transform:scale(1.06)}}
+.ring>div{background:var(--bg);border-radius:9999px;padding:3px}
+.card{transition:transform .25s ease-out,border-color .25s,opacity .48s cubic-bezier(.22,1,.36,1),filter .48s cubic-bezier(.22,1,.36,1)}
+@media(hover:hover){.card:hover{transform:translate3d(0,-4px,0);box-shadow:0 14px 30px -14px rgba(16,34,74,.35);border-color:var(--sun)}}
+.acc-body{display:grid;grid-template-rows:0fr;transition:grid-template-rows .3s cubic-bezier(.22,1,.36,1)}
+.acc.open .acc-body{grid-template-rows:1fr}
+.acc-body>div{overflow:hidden}
+.acc.open .plus{transform:rotate(45deg)}
+.plus{transition:transform .25s ease-out}
+
+.modal{
+  position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;
+  background:rgba(10,18,40,.68);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  opacity:0;transition:opacity .25s ease-out;padding:12px
+}
+.modal.show{display:flex}.modal.in{opacity:1}
+
+.bar i{display:block;height:100%;width:100%;background:#fff;transform-origin:left;transform:scaleX(0);will-change:transform}
+.gal{columns:2;column-gap:10px}@media(min-width:768px){.gal{columns:3;column-gap:12px}}
+.gal figure{break-inside:avoid;margin-bottom:10px;overflow:hidden;border-radius:14px;position:relative;cursor:zoom-in;transform:translateZ(0)}
+.gal img{width:100%;display:block;transition:transform .4s ease-out}
+@media(hover:hover){.gal figure:hover img{transform:scale(1.05)}}
+textarea{font-family:ui-monospace,monospace;font-size:14px}
+.no-scrollbar::-webkit-scrollbar{display:none}
+.no-scrollbar{-ms-overflow-style:none;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rev{opacity:1!important;transform:none!important;filter:none!important}}
+</style>
 </head>
 <body>
-  <iframe src="https://script.google.com/macros/s/AKfycbyRSKf2fbiGrdlnwJpStJlxdzRGc9FsusWWozx-oGShBr07p_Zju4PoMt6aFDAwNMY7fw/exec" allowfullscreen></iframe>
+
+<header id="navbar" class="nav fixed top-3 sm:top-4 inset-x-3 sm:inset-x-6 max-w-5xl mx-auto z-40 rounded-full">
+  <div class="px-2.5 sm:px-3.5 h-12 sm:h-14 flex items-center justify-between gap-1">
+    <button id="logo" class="glass-chip disp font-extrabold text-xs sm:text-base px-3 sm:px-4 py-1.5 rounded-full select-none shrink-0" aria-label="Beranda">XI-F4</button>
+    <nav class="flex items-center gap-0.5 sm:gap-1.5 text-[11px] sm:text-sm overflow-x-auto no-scrollbar">
+      <a href="#home" class="nav-link active">Beranda</a>
+      <a href="#siswa" class="nav-link">Siswa</a>
+      <a href="#aturan" class="nav-link">Peraturan</a>
+      <a href="#galeri" class="nav-link">Galeri</a>
+    </nav>
+    <div class="flex items-center gap-1.5 shrink-0">
+      <span id="adminBadge" class="hidden text-[10px] sm:text-xs bg-[var(--sun)] text-[#10224A] font-bold px-2 py-1 rounded-full">ADMIN</span>
+      <button id="themeBtn" class="glass-chip" aria-label="Ganti tema">🌙</button>
+    </div>
+  </div>
+</header>
+
+<div id="veil"></div>
+
+<section id="home" class="bg-[var(--hero)] text-white pt-28 sm:pt-32 pb-14 sm:pb-16 px-5">
+  <div class="max-w-6xl mx-auto">
+    <h1 class="disp font-extrabold leading-[.98] text-[20vw] sm:text-[10.5rem]" aria-label="XI-F4 SMAN 1 Kerjo">
+      <span id="t1" class="block"></span>
+      <span id="t2" class="block text-[8vw] sm:text-6xl text-[var(--sun)] mt-2 sm:mt-3"></span>
+    </h1>
+    <p class="mt-5 sm:mt-6 text-base sm:text-2xl text-white/80 min-h-[2.4em]"><span id="typed"></span><span class="caret"></span></p>
+    <div class="mt-7 sm:mt-8 flex flex-wrap gap-3">
+      <a href="#siswa" class="px-5 py-3 rounded-full bg-[var(--sun)] text-[#10224A] text-sm sm:text-base font-bold active:scale-95 transition-transform">Kenali kami</a>
+      <a id="igBtn" target="_blank" rel="noopener" class="px-5 py-3 rounded-full border border-white/30 text-sm sm:text-base hover:bg-white/10 active:scale-95 transition-transform">Instagram kelas</a>
+    </div>
+  </div>
+</section>
+
+<section class="px-5 py-8 sm:py-10">
+  <div class="max-w-6xl mx-auto rev">
+    <h2 class="disp font-extrabold text-xl sm:text-2xl mb-4 sm:mb-5">Momen kelas</h2>
+    <div id="hl" class="flex gap-4 sm:gap-5 overflow-x-auto pb-2 no-scrollbar"></div>
+  </div>
+</section>
+
+<section id="siswa" class="px-5 py-12 sm:py-14 bg-[var(--surf)]">
+  <div class="max-w-6xl mx-auto">
+    <div class="rev flex flex-wrap items-end justify-between gap-3 mb-6 sm:mb-8">
+      <h2 class="disp font-extrabold text-3xl sm:text-4xl">Keluarga XI-F4</h2>
+      <p id="count" class="text-sm sm:text-base opacity-60"></p>
+    </div>
+    <div id="grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 sm:gap-4"></div>
+  </div>
+</section>
+
+<section id="aturan" class="px-5 py-12 sm:py-14">
+  <div class="max-w-3xl mx-auto">
+    <h2 class="rev disp font-extrabold text-3xl sm:text-4xl mb-2">Peraturan kelas</h2>
+    <p class="rev text-sm sm:text-base opacity-60 mb-6 sm:mb-8">Ketuk salah satu untuk membaca isinya.</p>
+    <div id="rules" class="space-y-3"></div>
+  </div>
+</section>
+
+<section id="galeri" class="px-5 py-12 sm:py-14 bg-[var(--surf)]">
+  <div class="max-w-6xl mx-auto">
+    <h2 class="rev disp font-extrabold text-3xl sm:text-4xl mb-6 sm:mb-8">Galeri kegiatan</h2>
+    <div id="gal" class="gal rev"></div>
+  </div>
+</section>
+
+<footer class="bg-[var(--hero)] text-white px-5 py-12 text-center">
+  <p class="disp font-extrabold text-2xl sm:text-3xl">XI-F4 SMAN 1 Kerjo</p>
+  <a id="igFoot" target="_blank" rel="noopener" class="inline-block mt-4 px-5 py-3 rounded-full bg-[var(--sun)] text-[#10224A] text-sm sm:text-base font-bold"></a>
+</footer>
+
+<div id="story" class="modal">
+  <div class="relative w-full max-w-sm h-[85dvh] rounded-2xl overflow-hidden bg-[#0A1022] text-white shadow-2xl">
+    <div id="bars" class="absolute top-3 inset-x-3 flex gap-1 z-10"></div>
+    <div class="absolute top-7 left-4 z-10 font-bold text-sm drop-shadow" id="sTitle"></div>
+    <button id="sClose" class="absolute top-5 right-3 z-20 w-9 h-9 flex items-center justify-center text-2xl bg-black/40 rounded-full" aria-label="Tutup">&times;</button>
+    <div id="sBody" class="w-full h-full flex items-center justify-center bg-cover bg-center"></div>
+    <button id="sPrev" class="absolute left-0 top-16 bottom-0 w-1/3 z-10" aria-label="Sebelumnya"></button>
+    <button id="sNext" class="absolute right-0 top-16 bottom-0 w-2/3 z-10" aria-label="Berikutnya"></button>
+  </div>
+</div>
+
+<div id="lb" class="modal"><img id="lbImg" class="max-h-[88dvh] max-w-[94vw] rounded-lg object-contain shadow-2xl" alt=""></div>
+
+<div id="login" class="modal">
+  <div class="bg-[var(--surf)] text-[var(--tx)] rounded-2xl p-6 w-full max-w-sm shadow-2xl bd">
+    <h3 class="disp font-extrabold text-2xl mb-3">Masuk admin</h3>
+    <input id="pw" type="password" placeholder="Password" class="w-full rounded-lg px-3 py-2.5 mb-2">
+    <p id="loginErr" class="text-sm text-[var(--rose)] min-h-[1.25rem]"></p>
+    <div class="flex gap-2 justify-end mt-2">
+      <button data-close class="px-4 py-2 rounded-lg">Batal</button>
+      <button id="loginBtn" class="px-4 py-2 rounded-lg bg-[var(--tx)] text-[var(--bg)] font-bold">Masuk</button>
+    </div>
+  </div>
+</div>
+
+<div id="editor" class="modal">
+  <div class="bg-[var(--surf)] text-[var(--tx)] rounded-2xl p-4 sm:p-5 w-full max-w-3xl max-h-[90dvh] overflow-y-auto shadow-2xl bd">
+    <div class="flex justify-between items-center mb-3">
+      <h3 class="disp font-extrabold text-xl sm:text-2xl">Edit konten</h3>
+      <button data-close class="w-8 h-8 flex items-center justify-center text-2xl" aria-label="Tutup">&times;</button>
+    </div>
+    <div id="tabs" class="flex flex-wrap gap-2 mb-3"></div>
+    <p id="hint" class="text-xs sm:text-sm opacity-70 mb-2"></p>
+    <textarea id="ta" rows="11" class="w-full rounded-lg p-3"></textarea>
+    <div class="flex items-center justify-between mt-3">
+      <span id="saveMsg" class="text-sm"></span>
+      <button id="saveBtn" class="px-5 py-2.5 rounded-lg bg-[var(--sun)] text-[#10224A] font-bold">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<script>
+var D = null, PW = '', ADMIN = false;
+var $ = function (id) { return document.getElementById(id); };
+var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
+var PHRASES = ['Kompak di setiap langkah.', 'Belajar, berkarya, bertumbuh bersama.', 'Satu kelas, satu keluarga.'];
+var COLORS = ['#10224A', '#7B4BD6', '#E8436B', '#C77700', '#0F7B6C', '#2B5FD9'];
+
+var FALLBACK_DATA = {
+  config: { className: 'XI-F4 SMAN 1 Kerjo', igUrl: 'https://instagram.com', igHandle: '@xif4.smanker' },
+  highlights: 'Class Meeting | 🏆 |\nStudy Tour | 🚌 |\nBakar-Bakar | 🔥 |\nHari Guru | 🌸 |',
+  students: 'Memuat data siswa... | Anggota |',
+  rules: 'Disiplin Waktu | Hadir sebelum bel masuk berbunyi dan menyelesaikan tugas tepat waktu.\nKebersihan Kelas | Jadwal piket dijalankan bergantian. Sampah dibuang pada tempatnya.',
+  gallery: '| Foto kegiatan kelas\n| Momen bersama'
+};
+
+function fix(u) {
+  u = (u || '').trim();
+  var m = u.match(/\/d\/([\w-]{20,})/) || u.match(/[?&]id=([\w-]{20,})/);
+  return m ? 'https://lh3.googleusercontent.com/d/' + m[1] : u;
+}
+function lines(t) { return String(t || '').split('\n').map(function (l) { return l.trim(); }).filter(Boolean); }
+function parts(l) { return l.split('|').map(function (p) { return p.trim(); }); }
+
+var navEl = $('navbar'), heroEl = $('home');
+var navLinks = Array.prototype.slice.call(document.querySelectorAll('.nav-link'));
+var navSections = navLinks.map(function (a) { return document.querySelector(a.getAttribute('href')); });
+var scrollTicking = false;
+
+function updateNavbar() {
+  scrollTicking = false;
+  var heroBottom = heroEl ? heroEl.getBoundingClientRect().bottom : 0;
+  if (heroBottom <= 54) navEl.classList.add('scrolled');
+  else navEl.classList.remove('scrolled');
+
+  var activeIdx = 0;
+  var checkY = window.innerHeight * 0.32;
+  for (var i = 0; i < navSections.length; i++) {
+    var sec = navSections[i];
+    if (sec && sec.getBoundingClientRect().top <= checkY) activeIdx = i;
+  }
+  for (var j = 0; j < navLinks.length; j++) {
+    navLinks[j].classList.toggle('active', j === activeIdx);
+  }
+}
+
+window.addEventListener('scroll', function () {
+  if (!scrollTicking) {
+    scrollTicking = true;
+    requestAnimationFrame(updateNavbar);
+  }
+}, { passive: true });
+window.addEventListener('resize', updateNavbar, { passive: true });
+
+var io = ('IntersectionObserver' in window) ? new IntersectionObserver(function (entries) {
+  for (var i = 0; i < entries.length; i++) {
+    if (entries[i].isIntersecting) entries[i].target.classList.add('in');
+    else entries[i].target.classList.remove('in');
+  }
+}, { rootMargin: '-20px 0px -20px 0px', threshold: 0.02 }) : null;
+
+function observeAll() {
+  var els = document.querySelectorAll('.rev');
+  for (var i = 0; i < els.length; i++) {
+    if (io) io.observe(els[i]);
+    else els[i].classList.add('in');
+  }
+}
+
+function render() {
+  var c = D.config || FALLBACK_DATA.config;
+  $('igBtn').href = $('igFoot').href = c.igUrl || '#';
+  $('igFoot').textContent = 'Ikuti ' + (c.igHandle || 'kami') + ' di Instagram';
+
+  $('hl').innerHTML = lines(D.highlights).map(function (l, i) {
+    var p = parts(l);
+    var title = /ulang\s*tahun/i.test(p[0]) ? 'Bakar-Bakar' : p[0];
+    var emoji = (p[1] === '🎂' || /ulang\s*tahun/i.test(p[0])) ? '🔥' : (p[1] || '✨');
+    var img = fix((p[2] || '').split(',')[0]);
+    var inner = img ? '<img src="' + esc(img) + '" decoding="async" class="w-full h-full object-cover rounded-full" alt="">' : '<span class="text-2xl sm:text-3xl">' + esc(emoji) + '</span>';
+    return '<button class="shrink-0 text-center w-[74px] sm:w-20" data-hl="' + i + '"><div class="ring w-[74px] h-[74px] sm:w-20 sm:h-20"><div class="w-full h-full"><div class="w-full h-full rounded-full bg-[var(--surf)] flex items-center justify-center overflow-hidden">' + inner + '</div></div></div><span class="block mt-2 text-xs font-medium truncate">' + esc(title) + '</span></button>';
+  }).join('');
+
+  var st = lines(D.students);
+  $('count').textContent = st.length + ' siswa';
+  $('grid').innerHTML = st.map(function (l, i) {
+    var p = parts(l), n = p[0], r = p[1] || 'Anggota', photo = fix(p[2] || '');
+    var lead = r.toLowerCase() !== 'anggota';
+    var ini = n.split(/\s+/).slice(0, 2).map(function (w) { return w[0]; }).join('').toUpperCase();
+    var bg = COLORS[i % COLORS.length];
+    var avatar = photo
+      ? '<div class="w-14 h-14 sm:w-16 sm:h-16 mx-auto rounded-full overflow-hidden ring-2 ring-[var(--sun)]/60 cursor-zoom-in" style="background:' + bg + '" data-avatar="' + esc(photo) + '">' +
+          '<img src="' + esc(photo) + '" alt="' + esc(n) + '" loading="lazy" decoding="async" class="w-full h-full object-cover" onerror="this.parentNode.innerHTML=\'<span class=\\\'w-full h-full flex items-center justify-center text-white font-bold text-sm sm:text-base\\\'>' + esc(ini) + '</span>\'">' +
+        '</div>'
+      : '<div class="w-14 h-14 sm:w-16 sm:h-16 mx-auto rounded-full text-white font-bold flex items-center justify-center text-sm sm:text-base" style="background:' + bg + '">' + esc(ini) + '</div>';
+
+    return '<div class="rev card border-2 border-transparent bg-[var(--bg)] rounded-2xl p-3.5 sm:p-4 text-center" style="transition-delay:' + ((i % 4) * 30) + 'ms">' +
+      avatar +
+      '<p class="mt-2.5 sm:mt-3 font-bold text-xs sm:text-sm leading-tight">' + esc(n) + '</p>' +
+      '<span class="inline-block mt-2 text-[11px] sm:text-xs px-2 py-0.5 sm:py-1 rounded-full ' + (lead ? 'bg-[var(--sun)] text-[#10224A] font-bold' : 'bg-[var(--surf)] opacity-70') + '">' + esc(r) + '</span></div>';
+  }).join('');
+
+  $('rules').innerHTML = lines(D.rules).map(function (l) {
+    var p = parts(l);
+    return '<div class="rev acc bg-[var(--surf)] rounded-2xl bd"><button class="w-full flex justify-between items-center px-4 sm:px-5 py-3.5 sm:py-4 text-left text-sm sm:text-base font-bold gap-3"><span>' + esc(p[0]) + '</span><span class="plus text-2xl text-[var(--rose)] shrink-0">+</span></button><div class="acc-body"><div><p class="px-4 sm:px-5 pb-4 sm:pb-5 text-sm sm:text-base opacity-75">' + esc(p.slice(1).join(' | ')) + '</p></div></div></div>';
+  }).join('');
+
+  $('gal').innerHTML = lines(D.gallery).map(function (l, i) {
+    var p = parts(l), src = fix(p[0]);
+    var body = src ? '<img src="' + esc(src) + '" alt="' + esc(p[1] || '') + '" loading="lazy" decoding="async">' : '<div class="flex items-center justify-center text-white/90 text-xs sm:text-sm p-4 text-center" style="aspect-ratio:' + (i % 2 ? '4/5' : '1/1') + ';background:' + COLORS[i % COLORS.length] + '">' + esc(p[1] || 'Foto') + '</div>';
+    return '<figure data-src="' + esc(src) + '">' + body + '</figure>';
+  }).join('');
+
+  observeAll();
+  updateNavbar();
+}
+
+function heroIn() {
+  function split(el, txt) {
+    el.innerHTML = txt.split(' ').map(function (word) {
+      var chars = word.split('').map(function (ch) {
+        return '<span class="mask"><span class="ch inline-block">' + esc(ch) + '</span></span>';
+      }).join('');
+      return '<span class="inline-block whitespace-nowrap">' + chars + '</span>';
+    }).join('<span class="inline-block w-[0.28em]"></span>');
+  }
+  split($('t1'), 'XI-F4');
+  split($('t2'), 'SMAN 1 Kerjo');
+  if (window.gsap) gsap.from('.ch', { yPercent: 110, duration: .75, ease: 'power3.out', stagger: .035, delay: .1 });
+  var pi = 0, ci = 0, del = false, el = $('typed');
+  (function tick() {
+    var w = PHRASES[pi];
+    ci += del ? -1 : 1;
+    el.textContent = w.slice(0, ci);
+    var t = del ? 30 : 55;
+    if (!del && ci === w.length) { del = true; t = 1800; }
+    else if (del && ci === 0) { del = false; pi = (pi + 1) % PHRASES.length; t = 400; }
+    setTimeout(tick, t);
+  })();
+}
+
+function openM(id) { var m = $(id); m.classList.add('show'); requestAnimationFrame(function () { m.classList.add('in'); }); }
+function closeM(id) { var m = $(id); m.classList.remove('in'); setTimeout(function () { m.classList.remove('show'); }, 250); }
+document.querySelectorAll('[data-close]').forEach(function (b) { b.onclick = function () { closeM(b.closest('.modal').id); }; });
+['lb', 'login', 'editor'].forEach(function (id) { $(id).addEventListener('click', function (e) { if (e.target === $(id)) closeM(id); }); });
+
+var sl = [], si = 0, stm;
+function openStory(i) {
+  var p = parts(lines(D.highlights)[i]);
+  var title = /ulang\s*tahun/i.test(p[0]) ? 'Bakar-Bakar' : p[0];
+  var emoji = (p[1] === '🎂' || /ulang\s*tahun/i.test(p[0])) ? '🔥' : (p[1] || '✨');
+  var imgs = (p[2] || '').split(',').map(fix).filter(Boolean);
+  sl = imgs.length ? imgs.map(function (u) { return { img: u }; }) : [{ emoji: emoji, text: title }];
+  $('sTitle').textContent = title;
+  $('bars').innerHTML = sl.map(function () { return '<div class="bar h-1 flex-1 bg-white/30 rounded overflow-hidden"><i></i></div>'; }).join('');
+  si = 0; showSlide(); openM('story');
+}
+function showSlide() {
+  clearTimeout(stm);
+  var s = sl[si], b = $('sBody');
+  if (s.img) {
+    b.style.background = '#0A1022';
+    b.style.backgroundImage = 'url("' + s.img + '")';
+    b.style.backgroundSize = 'cover';
+    b.style.backgroundPosition = 'center';
+    b.innerHTML = '';
+  } else {
+    b.style.backgroundImage = 'none';
+    b.style.background = 'linear-gradient(160deg,#7B4BD6,#E8436B,#FFB627)';
+    b.innerHTML = '<div class="text-center px-6"><div class="text-7xl">' + esc(s.emoji) + '</div><p class="disp font-extrabold text-2xl sm:text-3xl mt-4">' + esc(s.text) + '</p></div>';
+  }
+  document.querySelectorAll('.bar i').forEach(function (el, k) {
+    el.style.transition = 'none';
+    el.style.transform = k < si ? 'scaleX(1)' : 'scaleX(0)';
+    if (k === si) {
+      el.offsetWidth;
+      el.style.transition = 'transform 4s linear';
+      el.style.transform = 'scaleX(1)';
+    }
+  });
+  if (window.gsap) gsap.fromTo(b, { opacity: 0 }, { opacity: 1, duration: .3 });
+  stm = setTimeout(nextSlide, 4000);
+}
+function nextSlide() { if (si < sl.length - 1) { si++; showSlide(); } else closeStory(); }
+function closeStory() { clearTimeout(stm); closeM('story'); }
+$('sNext').onclick = nextSlide;
+$('sPrev').onclick = function () { if (si > 0) si--; showSlide(); };
+$('sClose').onclick = closeStory;
+
+document.querySelectorAll('a[href^="#"]').forEach(function (a) {
+  a.addEventListener('click', function (e) {
+    e.preventDefault();
+    var t = document.querySelector(a.getAttribute('href'));
+    if (t) window.scrollTo({ top: t.getBoundingClientRect().top + window.pageYOffset - 76, behavior: 'smooth' });
+  });
+});
+
+var THEME = 'light';
+function applyTheme(t) {
+  THEME = t; document.documentElement.setAttribute('data-theme', t);
+  $('themeBtn').textContent = t === 'dark' ? '☀️' : '🌙';
+  try { localStorage.setItem('xif4-theme', t); } catch (e) {}
+  updateNavbar();
+}
+(function () {
+  var t = null; try { t = localStorage.getItem('xif4-theme'); } catch (e) {}
+  if (!t) t = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  applyTheme(t);
+})();
+$('themeBtn').onclick = function () {
+  var next = THEME === 'dark' ? 'light' : 'dark';
+  if (window.gsap) {
+    gsap.timeline()
+      .to('#veil', { opacity: .85, duration: .16, ease: 'power2.in' })
+      .add(function () { applyTheme(next); })
+      .to('#veil', { opacity: 0, duration: .32, ease: 'power2.out' });
+    gsap.fromTo('#themeBtn', { rotate: 0 }, { rotate: 360, duration: .5, ease: 'power2.out' });
+  } else {
+    applyTheme(next);
+  }
+};
+
+document.addEventListener('click', function (e) {
+  var h = e.target.closest('[data-hl]'); if (h) openStory(+h.dataset.hl);
+  var a = e.target.closest('.acc > button'); if (a) a.parentNode.classList.toggle('open');
+  var f = e.target.closest('#gal figure'); if (f && f.dataset.src) { $('lbImg').src = f.dataset.src; openM('lb'); }
+  var av = e.target.closest('[data-avatar]'); if (av && av.dataset.avatar) { $('lbImg').src = av.dataset.avatar; openM('lb'); }
+});
+
+var taps = 0, tapT;
+$('logo').addEventListener('click', function () {
+  taps++; clearTimeout(tapT); tapT = setTimeout(function () { taps = 0; }, 2200);
+  if (taps >= 5) { taps = 0; ADMIN ? openEditor() : openLogin(); }
+});
+document.addEventListener('keydown', function (e) {
+  if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'a') ADMIN ? openEditor() : openLogin();
+});
+function openLogin() { $('pw').value = ''; $('loginErr').textContent = ''; openM('login'); setTimeout(function () { $('pw').focus(); }, 300); }
+$('pw').onkeydown = function (e) { if (e.key === 'Enter') $('loginBtn').click(); };
+
+$('loginBtn').onclick = function () {
+  var p = $('pw').value; $('loginErr').textContent = 'Memeriksa...';
+  fetch(API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ action: 'verify', password: p })
+  })
+  .then(function (r) { return r.json(); })
+  .then(function (res) {
+    if (res.ok) {
+      PW = p; ADMIN = true;
+      $('adminBadge').classList.remove('hidden');
+      closeM('login');
+      setTimeout(openEditor, 300);
+    } else {
+      $('loginErr').textContent = res.error || 'Password salah.';
+    }
+  })
+  .catch(function (er) { $('loginErr').textContent = 'Gagal terhubung: ' + er.message; });
+};
+
+var TABS = {
+  students: ['Siswa', 'Satu baris satu siswa. Format: Nama | Jabatan | Link Foto (opsional, mendukung link Google Drive)'],
+  rules: ['Peraturan', 'Satu baris satu aturan. Format: Judul | Isi aturan'],
+  highlights: ['Highlight', 'Format: Judul | Emoji | link foto 1, link foto 2'],
+  gallery: ['Galeri', 'Format: link foto | keterangan']
+};
+var cur = 'students';
+function openEditor() {
+  $('tabs').innerHTML = Object.keys(TABS).map(function (k) {
+    return '<button data-tab="' + k + '" class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold ' + (k === cur ? 'bg-[var(--tx)] text-[var(--bg)]' : 'bg-[var(--bg)] text-[var(--tx)]') + '">' + TABS[k][0] + '</button>';
+  }).join('');
+  $('hint').textContent = TABS[cur][1]; $('ta').value = D[cur]; $('saveMsg').textContent = '';
+  openM('editor');
+}
+$('tabs').onclick = function (e) { var t = e.target.dataset.tab; if (t) { D[cur] = $('ta').value; cur = t; openEditor(); } };
+
+$('saveBtn').onclick = function () {
+  var msg = $('saveMsg'); msg.style.color = ''; msg.textContent = 'Menyimpan...';
+  var txt = $('ta').value;
+  fetch(API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ action: 'save', password: PW, key: cur, text: txt })
+  })
+  .then(function (r) { return r.json(); })
+  .then(function (res) {
+    if (res.ok) {
+      D[cur] = txt; render();
+      msg.style.color = '#0F7B6C'; msg.textContent = 'Tersimpan.';
+    } else {
+      msg.style.color = '#E8436B'; msg.textContent = res.error || 'Gagal menyimpan.';
+    }
+  })
+  .catch(function (er) { msg.style.color = '#E8436B'; msg.textContent = er.message; });
+};
+
+function boot(data) {
+  D = data;
+  if (D && D.highlights) {
+    D.highlights = D.highlights.replace(/Ulang\s*Tahun\s*\|\s*🎂/gi, 'Bakar-Bakar | 🔥');
+  }
+  if (D.config && D.config.className) document.title = D.config.className;
+  render();
+  heroIn();
+  if (window.gsap) {
+    gsap.fromTo('body', { opacity: 0 }, { opacity: 1, duration: .45, ease: 'power2.out' });
+  } else {
+    document.body.style.opacity = 1;
+  }
+}
+
+fetch(API_URL)
+  .then(function (r) { return r.json(); })
+  .then(boot)
+  .catch(function () { boot(FALLBACK_DATA); });
+</script>
 </body>
 </html>
